@@ -7,10 +7,10 @@
  * Author: Matthew Exon <http://mat.exon.name>
  */
 
+use FastRoute\RouteCollector;
 use Friendica\Addon\ratioed\RatioedPanel;
 use Friendica\Core\Hook;
 use Friendica\DI;
-use GuzzleHttp\Psr7\ServerRequest;
 
 /**
  * Sets up the addon hooks and updates data in the database if needed
@@ -18,16 +18,18 @@ use GuzzleHttp\Psr7\ServerRequest;
 function ratioed_install()
 {
 	Hook::register('moderation_users_tabs', 'addon/ratioed/ratioed.php', 'ratioed_users_tabs');
+	Hook::register('route_collection', 'addon/ratioed/ratioed.php', 'ratioed_route_collection');
 
 	DI::logger()->info("ratioed: installed");
 }
 
 /**
- * This is a statement rather than an actual function definition. The simple
- * existence of this method is checked to figure out if the addon offers a
- * module.
+ * Registers the panel as module for /ratioed
  */
-function ratioed_module() {}
+function ratioed_route_collection(RouteCollector $routeCollector)
+{
+	$routeCollector->addRoute(['GET', 'OPTIONS'], '/ratioed[/{action:help}]', RatioedPanel::class);
+}
 
 /**
  * @brief Adds additional users tab to the moderation panel
@@ -46,16 +48,4 @@ function ratioed_users_tabs(array &$arr)
 		'id'        => 'admin-users-ratioed',
 		'accesskey' => 'r',
 	]);
-}
-
-/**
- * @brief Displays the ratioed tab in the moderation panel
- */
-function ratioed_content()
-{
-	DI::logger()->debug("ratioed: content");
-
-	$ratioed = DI::getDice()->create(RatioedPanel::class, [$_SERVER]);
-	// The panel writes into the response object it shares with the LegacyModule, so nothing is returned here
-	$ratioed->handleRequest(ServerRequest::fromGlobals());
 }
