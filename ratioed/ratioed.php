@@ -10,6 +10,7 @@
 use Friendica\Addon\ratioed\RatioedPanel;
 use Friendica\Core\Hook;
 use Friendica\DI;
+use GuzzleHttp\Psr7\ServerRequest;
 
 /**
  * Sets up the addon hooks and updates data in the database if needed
@@ -54,7 +55,7 @@ function ratioed_content()
 {
 	DI::logger()->debug("ratioed: content");
 
-	$ratioed       = DI::getDice()->create(RatioedPanel::class, [$_SERVER]);
-	$httpException = DI::getDice()->create(Friendica\Module\Special\HTTPException::class);
-	$ratioed->run($httpException);
+	$ratioed = DI::getDice()->create(RatioedPanel::class, [$_SERVER]);
+	// The panel writes into the response object it shares with the LegacyModule, so nothing is returned here
+	$ratioed->handleRequest(ServerRequest::fromGlobals());
 }
